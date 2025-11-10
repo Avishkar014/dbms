@@ -1,0 +1,164 @@
+ SQL Queries: 
+Create following tables with suitable constraints (primary key, 
+foreign key, not null etc).  
+Insert  record  and solve the following queries: 
+Create table Cust_Master(Cust_no, Cust_name, Cust_addr)  
+Create table Order(Order_no, Cust_no, Order_date, Qty_Ordered) 
+Create Product(Product_no, Product_name, Order_no)  
+1. List names of customers having 'A' as second letter in their 
+name. 
+2. Display order from Customer no C1002,C1005,C1007 and C1008 
+3. List Clients who stay in either 'Banglore or 'Manglore' 
+4. Display name of customers& the product_name they have purchase 
+5. Create view View1 consisting of Cust_name, Product_name. 
+6. Disply product_name and quantity purchase by each customer 
+7. Perform different joint operation.
+-----------------------------------------------------------------------------------------------
+
+CREATE TABLE Cust_Master (
+    Cust_no CHAR(6) PRIMARY KEY,
+    Cust_name VARCHAR(40) NOT NULL,
+    Cust_addr VARCHAR(50) NOT NULL
+);
+
+INSERT INTO Cust_Master VALUES
+('C1001', 'Ravi', 'Pune'),
+('C1002', 'Sagar', 'Banglore'),
+('C1003', 'Amit', 'Mumbai'),
+('C1004', 'Kiran', 'Manglore'),
+('C1005', 'Pavan', 'Delhi'),
+('C1006', 'Rahul', 'Manglore'),
+('C1007', 'Manoj', 'Banglore'),
+('C1008', 'Anita', 'Chennai');
+
+-----------------------------------------------------------------------------------------------
+
+CREATE TABLE Orders (
+    Order_no CHAR(6) PRIMARY KEY,
+    Cust_no CHAR(6),
+    Order_date DATE,
+    Qty_Ordered INT CHECK (Qty_Ordered > 0),
+    FOREIGN KEY (Cust_no) REFERENCES Cust_Master(Cust_no)
+);
+
+INSERT INTO Orders VALUES
+('O2001', 'C1001', '2024-11-01', 3),
+('O2002', 'C1002', '2024-11-02', 5),
+('O2003', 'C1004', '2024-11-03', 2),
+('O2004', 'C1005', '2024-11-05', 4),
+('O2005', 'C1007', '2024-11-06', 6),
+('O2006', 'C1008', '2024-11-07', 2);
+
+-----------------------------------------------------------------------------------------------
+
+CREATE TABLE Product (
+    Product_no CHAR(6) PRIMARY KEY,
+    Product_name VARCHAR(40) NOT NULL,
+    Order_no CHAR(6),
+    FOREIGN KEY (Order_no) REFERENCES Orders(Order_no)
+);
+
+INSERT INTO Product VALUES
+('P3001', 'Mobile', 'O2001'),
+('P3002', 'Laptop', 'O2002'),
+('P3003', 'Tablet', 'O2003'),
+('P3004', 'Headphones', 'O2004'),
+('P3005', 'Smartwatch', 'O2005'),
+('P3006', 'Keyboard', 'O2006');
+
+-----------------------------------------------------------------------------------------------
+
+Q1. List names of customers having 'A' as second letter in their name
+
+SELECT Cust_name
+FROM Cust_Master
+WHERE Cust_name LIKE '_A%';
+
+Q2. Display orders from Customer no C1002, C1005, C1007, and C1008
+
+SELECT *
+FROM Orders
+WHERE Cust_no IN ('C1002', 'C1005', 'C1007', 'C1008');
+
+
+Q3. List clients who stay in either ‘Banglore’ or ‘Manglore’
+
+SELECT Cust_name, Cust_addr
+FROM Cust_Master
+WHERE Cust_addr IN ('Banglore', 'Manglore');
+
+
+
+Q4. Display name of customers and the product_name they have purchased
+
+SELECT C.Cust_name, P.Product_name
+FROM Cust_Master C
+JOIN Orders O ON C.Cust_no = O.Cust_no
+JOIN Product P ON O.Order_no = P.Order_no;
+
+
+Q5. Create a View View1 consisting of Cust_name and Product_name
+
+CREATE VIEW View1 AS
+SELECT C.Cust_name, P.Product_name
+FROM Cust_Master C
+JOIN Orders O ON C.Cust_no = O.Cust_no
+JOIN Product P ON O.Order_no = P.Order_no;
+
+
+✅ Check View Data
+
+SELECT * FROM View1;
+
+
+Output: (same as Q4)
+
+Q6. Display product_name and quantity purchased by each customer
+
+SELECT C.Cust_name, P.Product_name, O.Qty_Ordered
+FROM Cust_Master C
+JOIN Orders O ON C.Cust_no = O.Cust_no
+JOIN Product P ON O.Order_no = P.Order_no;
+
+
+Q7. Perform different JOIN operations
+
+
+(a) INNER JOIN
+
+SELECT C.Cust_name, P.Product_name
+FROM Cust_Master C
+INNER JOIN Orders O ON C.Cust_no = O.Cust_no
+INNER JOIN Product P ON O.Order_no = P.Order_no;
+
+
+✅ Shows only matching records (customers who placed orders).
+
+(b) LEFT JOIN
+
+SELECT C.Cust_name, P.Product_name
+FROM Cust_Master C
+LEFT JOIN Orders O ON C.Cust_no = O.Cust_no
+LEFT JOIN Product P ON O.Order_no = P.Order_no;
+
+
+✅ Shows all customers (even those who haven’t placed orders).
+
+(c) RIGHT JOIN
+
+SELECT C.Cust_name, P.Product_name
+FROM Cust_Master C
+RIGHT JOIN Orders O ON C.Cust_no = O.Cust_no
+RIGHT JOIN Product P ON O.Order_no = P.Order_no;
+
+
+✅ Shows all products and their buyers, if any.
+
+(d) FULL JOIN (if supported in your SQL DBMS)
+
+SELECT C.Cust_name, P.Product_name
+FROM Cust_Master C
+FULL OUTER JOIN Orders O ON C.Cust_no = O.Cust_no
+FULL OUTER JOIN Product P ON O.Order_no = P.Order_no;
+
+

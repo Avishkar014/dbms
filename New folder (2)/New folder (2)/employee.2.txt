@@ -1,0 +1,122 @@
+Consider following Relation  
+Employee(emp_id,employee_name,street,city) 
+Works(employee_name,company_name,salary) 
+Company(company_name,city) 
+Manages(employee_name,manager_name) 
+Create above tables with appropriate constraints like primary 
+key, foreign key, not null etc.  
+1. Change the city of employee working with InfoSys to 
+„Bangalore‟ 
+2. Find the names of all employees who earn more than the average 
+salary of all employees of their company. Assume that all 
+people work for at most one company. 
+3. Find the names, street address, and cities of residence for 
+all employees who work for 'TechM' and earn more than $10,000. 
+4. Change name of table Manages to Management. 
+5. Create Simple and Unique index on employee table. 
+6. Display index Information
+
+-- Employee table
+CREATE TABLE Employee (
+  emp_id INT PRIMARY KEY,
+  employee_name VARCHAR(100) NOT NULL,
+  street VARCHAR(100),
+  city VARCHAR(50)
+);
+
+INSERT INTO Employee VALUES
+(101, 'Ravi', 'MG Road', 'Pune'),
+(102, 'Sneha', 'JM Road', 'Mumbai'),
+(103, 'Amit', 'FC Road', 'Hyderabad'),
+(104, 'Neha', 'Laxmi Road', 'Chennai'),
+(105, 'Priya', 'Kothrud', 'Delhi'),
+(106, 'Kiran', 'Baner Road', 'Pune');
+
+
+-- Company table
+CREATE TABLE Company (
+  company_name VARCHAR(100) PRIMARY KEY,
+  city VARCHAR(50) NOT NULL
+);
+
+INSERT INTO Company VALUES
+('TCS', 'Pune'),
+('InfoSys', 'Hyderabad'),
+('TechM', 'Bangalore'),
+('Wipro', 'Mumbai');
+
+-- Works table (employee works for at most one company)
+CREATE TABLE Works (
+  employee_name VARCHAR(100) NOT NULL,
+  company_name VARCHAR(100) NOT NULL,
+  salary DECIMAL(12,2) NOT NULL CHECK (salary >= 0),
+  PRIMARY KEY (employee_name),                   -- enforces at most one company per employee
+  FOREIGN KEY (employee_name) REFERENCES Employee(employee_name),
+  FOREIGN KEY (company_name) REFERENCES Company(company_name)
+);
+
+INSERT INTO Works VALUES
+('Ravi', 'TCS', 12000),
+('Sneha', 'InfoSys', 9500),
+('Amit', 'TechM', 15000),
+('Neha', 'TCS', 11000),
+('Priya', 'Wipro', 13000),
+('Kiran', 'InfoSys', 11500);
+
+
+-- Manages table
+CREATE TABLE Manages (
+  employee_name VARCHAR(100) NOT NULL,
+  manager_name  VARCHAR(100) NOT NULL,
+  PRIMARY KEY (employee_name, manager_name),
+  FOREIGN KEY (employee_name) REFERENCES Employee(employee_name)
+);
+
+INSERT INTO Manages VALUES
+('Ravi', 'Neha'),
+('Amit', 'Priya'),
+('Sneha', 'Ravi');
+
+
+1) Change the city of employee(s) working with InfoSys to 'Bangalore'
+
+This updates the Employee.city based on company in Works.
+
+UPDATE Employee
+SET city = 'Bangalore'
+WHERE employee_name IN (
+  SELECT employee_name FROM Works WHERE company_name = 'InfoSys'
+);
+
+Q2. Find names of all employees who earn more than the average salary of their company
+SELECT W.employee_name, W.company_name, W.salary
+FROM Works W
+WHERE W.salary > (
+    SELECT AVG(W2.salary)
+    FROM Works W2
+    WHERE W2.company_name = W.company_name
+);
+
+Q3. Find name, street, and city of employees who work for 'TechM' and earn > $10,000
+SELECT E.employee_name, E.street, E.city
+FROM Employee E
+JOIN Works W ON E.employee_name = W.employee_name
+WHERE W.company_name = 'TechM' AND W.salary > 10000;
+
+
+Q4. Change the name of table 'Manages' to 'Management
+
+ALTER TABLE Manages RENAME TO Management;
+
+Q5. Create Simple and Unique Index on Employee table
+-- Simple Index (on city)
+CREATE INDEX idx_city ON Employee(city);
+
+-- Unique Index (on employee_name)
+CREATE UNIQUE INDEX idx_emp_name ON Employee(employee_name);
+
+
+Q6. Display Index Information
+-- For MySQL
+SHOW INDEX FROM Employee;
+

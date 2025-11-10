@@ -1,0 +1,278 @@
+MongoDB 
+M5 
+1. Separate values in the Expertise array and return the sum of each element
+db.Employee.aggregate([{ $unwind: "$Expertise" },{ $group: { _id: "$Expertise", totalSalary: { $sum: "$Salary" } } }])
+2. Return Max and Min Salary for each company
+db.Employee.aggregate([{ $group: {  _id: "$company", maxSalary: { $max: "$Salary" }, 
+minSalary: { $min: "$Salary" } } }])
+3. Find Employee with Total Salary for Each City with Designation = "DBA"
+db.Employee.aggregate([
+  { $match: { Designation: "DBA" } },
+  { $group: { _id: "$Address.LAddr", totalSalary: { $sum: "$Salary" } } }])
+4. return each value in the Expertise array separately for an employee named Swapnil Jadhav,
+db.Employee.aggregate([
+  { $match: { "name.fname": "Swapnil", "name.lname": "Jadhav" } },
+  { $unwind: "$Expertise" },
+  { $project: { _id: 0, Expertise: 1 } }]);
+5. Create Compound Indexes on Name: 1, Age: -1
+db.Employee.createIndex({ "name": 1, "Age": -1 })
+6.Create an Index on Emp_id field and compare the time required to search Emp_id before and after creating an index:
+for (let i = 1; i <= 10000; i++) {
+    db.Employee.insertOne({
+        Emp_id: i,
+        Name: { FName: "TestFName" + i, LName: "TestLName" + i },
+        Company_Name: "Company" + (i % 10),
+        Salary: Math.floor(Math.random() * 100000) + 30000,
+        Designation: "Employee",
+        Age: Math.floor(Math.random() * 50) + 20,
+        Expertise: ["MongoDB", "Node.js"],
+        DOB: new Date(),
+        Email_id: "test" + i + "@company.com",
+        Contact: "1234567890",
+        Address: [{ PAddr: "City" + (i % 10), LAddr: "City" + (i % 10) }]
+    });
+}
+
+* Before creating index:
+db.Employee.find({ Emp_id: someValue }).explain("executionStats");
+* Create index on Emp_id:
+db.Employee.createIndex({ Emp_id: 1 });
+* After creating index:
+db.Employee.find({ Emp_id: someValue }).explain("executionStats");
+7. Return a List of Indexes created on the Employee Collection
+db.Employee.getIndexes()
+
+
+
+
+M3 
+1.Create a new document if no document in the employee collection contains {Designation: "Tester", Company_name: "TCS", Age: 25}:
+db.Employee.updateOne( { Designation: "Tester", Company_name: "TCS", Age: 25 },
+  { $setOnInsert: { Designation: "Tester", Company_name: "TCS", Age: 25 } },{ upsert: true });
+2.Find all employees working with Company_name: "TCS" and increase their salary by 2000:
+db.Employee.updateMany( { Company_name: "TCS" },{ $inc: { Salary: 2000 } });
+3.Match all documents where the Address field is an embedded document that contains only the field city with the value "Pune" and the field Pin_code with the value "411001":
+db.Employee.find({Address: { city: "Pune", Pin_code: "411001" }});
+
+4.Find employee details who are working as "Developer" or "Tester":
+db.Employee.find({Designation: { $in: ["Developer", "Tester"] }});
+5.Drop a single document where Designation is "Developer":
+db.Employee.deleteOne({ Designation: "Developer" });
+6.Count the number of documents in the employee collection:
+db.Employee.countDocuments();
+
+M2 
+1.Find the full name of Employees where age is less than 30 and salary is more than 50,000:
+db.Employee.find({ Age: { $lt: 30 }, Salary: { $gt: 50000 } },
+{ "name.fname": 1, "name.lname": 1, _id: 0 });
+2.Create a new document if no document in the employee collection contains {Designation: "Tester", Company_name: "TCS", Age: 25}:
+db.Employee.updateOne( { Designation: "Tester", Company_name: "TCS", Age: 25 },
+  { $setOnInsert: { Designation: "Tester", Company_name: "TCS", Age: 25 } }, { upsert: true });
+3.Select all documents where the field Age has a value less than 30 or Salary is greater than 40,000:
+db.Employee.find({$or: [ { Age: { $lt: 30 } },{ Salary: { $gt: 40000 } }]});
+
+4.Find documents where Designation is not equal to "Developer":
+db.Employee.find({ Designation: { $ne: "Developer" } });
+5.Find _id, Designation, Address, and Name from all documents where Company_name is "Infosys":
+db.Employee.find( { Company_name: "Infosys" },{ _id: 1, Designation: 1, Address: 1, name: 1 });
+6.Display only FName and LName of all Employees:
+db.Employee.find({}, { "name.fname": 1, "name.lname": 1, _id: 0 });
+
+M1 
+1.Select all documents where the Designation field has the value "Programmer" and the Salary field is greater than 30,000:
+db.Employee.find( { Designation: "Programmer", Salary: { $gt: 30000 } });
+2.Create a new document if no document in the employee collection contains {Designation: "Tester", Company_name: "TCS", Age: 25}:
+db.Employee.updateOne({ Designation: "Tester", Company_name: "TCS", Age: 25 },
+  { $setOnInsert: { Designation: "Tester", Company_name: "TCS", Age: 25 } },
+  { upsert: true });
+3.Increase the salary of each Employee working with "Infosys" by 10,000:
+db.Employee.updateMany({ Company_name: "Infosys" },{ $inc: { Salary: 10000 } });
+4.Find all employees working with "TCS" and reduce their salary by 5,000:
+db.Employee.updateMany( { Company_name: "TCS" },{ $inc: { Salary: -5000 } });
+5.Return documents where Designation is not equal to "Tester":
+db.Employee.find({ Designation: { $ne: "Tester" } });
+6.Find all employees with an exact match on an array having Expertise as ['Mongodb', 'Mysql', 'Cassandra']:
+db.Employee.find({ Expertise: ['Mongodb', 'Mysql', 'Cassandra'] });
+
+
+
+
+M4
+1.Using aggregation to return Designation with total Salary above 200,000:
+db.Employee.aggregate([{ $group: { _id: "$Designation", totalSalary: { $sum: "$Salary" } } },
+  { $match: { totalSalary: { $gt: 200000 } } }]);
+
+ 2. Using Aggregate method returns names and _id in upper case and in alphabetical order.
+db.Employee.aggregate([ { $project: { _id: 1, // Keep _id as is name: { fname: { $toUpper: '$name.fname' }, lname: { $toUpper: '$name.lname' } } } }, { $sort: { 'name.fname': 1, 'name.lname': 1 } } ]);
+3.Using aggregation to find Employee with total Salary for each City with Designation="DBA":
+db.Employee.aggregate([{ $match: { Designation: "DBA" } }, { $group: { _id: "$Address.city", totalSalary: { $sum: "$Salary" } } }]);
+
+4.Create a Single Field Index on the Designation field of the employee collection:db.Employee.createIndex({ Designation: 1 });
+5.Create Multikey Indexes on the Expertise field of the employee collection:
+db.Employee.createIndex({ Expertise: 1 });
+
+6.Create an Index on Emp_id field and compare the time required to search Emp_id before and after creating an index:
+for (let i = 1; i <= 10000; i++) {
+    db.Employee.insertOne({
+        Emp_id: i,
+        Name: { FName: "TestFName" + i, LName: "TestLName" + i },
+        Company_Name: "Company" + (i % 10),
+        Salary: Math.floor(Math.random() * 100000) + 30000,
+        Designation: "Employee",
+        Age: Math.floor(Math.random() * 50) + 20,
+        Expertise: ["MongoDB", "Node.js"],
+        DOB: new Date(),
+        Email_id: "test" + i + "@company.com",
+        Contact: "1234567890",
+        Address: [{ PAddr: "City" + (i % 10), LAddr: "City" + (i % 10) }]
+    });
+}
+* Before creating index:
+db.Employee.find({ Emp_id: someValue }).explain("executionStats");
+* Create index on Emp_id:
+db.Employee.createIndex({ Emp_id: 1 });
+* After creating index:
+db.Employee.find({ Emp_id: someValue }).explain("executionStats");
+
+7.Return a list of indexes on the Employee collection:
+db.Employee.getIndexes();
+
+M6
+1. Display the total salary per company
+db.Employee.mapReduce(
+  function() {
+    emit(this.company, this.Salary);  // Emit each employee's salary with their company as the key
+  },
+  function(key, values) {
+    return Array.sum(values);  // Sum the salaries for each company
+  },
+  { out: "total_salary_per_company" }
+)
+2. Display the total salary for company TCS
+db.Employee.mapReduce(
+  function() {
+    if (this.company === "TCS") {
+      emit(this.company, this.Salary);  // Emit only for employees in TCS
+    }
+  },
+  function(key, values) {
+    return Array.sum(values);  // Sum the salaries for TCS
+  },
+  { out: "total_salary_tcs" }
+)
+3. Return the average salary of companies with address in "Pune"
+db.Employee.mapReduce(
+  function() {
+    if (this.Address && this.Address.PAddr === "Pune") {  // Check if Address exists and PAddr is Pune
+      emit(this.company, this.Salary);
+    }
+  },
+  function(key, values) {
+    return { total: Array.sum(values), count: values.length };
+  },
+  {
+    out: "average_salary_pune",
+    finalize: function(key, reducedValue) {
+      return reducedValue.total / reducedValue.count;
+    }
+  }
+)
+4. Total count for employees in City = Pune
+db.Employee.mapReduce(
+  function() {
+    if (this.Address && this.Address.PAddr === "Pune") {  // Check if Address exists
+      emit("Pune", 1);
+    }
+  },
+  function(key, values) {
+    return Array.sum(values);
+  },
+  { out: "total_count_city_pune" }
+)
+5. Return the count for employees in Pune and age greater than 40
+db.Employee.mapReduce(
+  function() {
+    if (this.Address && this.Address.PAddr === "Pune" && this.Age > 40) {  // Check if Address exists and Age > 40
+      emit("Pune_Age_Above_40", 1);
+    }
+  },
+  function(key, values) {
+    return Array.sum(values);
+  },
+  { out: "count_pune_age_above_40" }
+)
+
+
+Data insert:
+db.Employee.insertMany([
+    {
+        "Name": { "FName": "John", "LName": "Doe" },
+        "Company Name": "TCS",
+        "Salary": 60000,
+        "Designation": "Developer",
+        "Age": 28,
+        "Expertise": ["MongoDB", "JavaScript"],
+        "DOB": "1995-08-15",
+        "Email id": "john.doe@example.com",
+        "Contact": "1234567890",
+        "Address": [
+            { "PAddr": "123 Main St", "LAddr": "City Center" }
+        ]
+    },
+    {
+        "Name": { "FName": "Alice", "LName": "Smith" },
+        "Company Name": "Infosys",
+        "Salary": 75000,
+        "Designation": "Tester",
+        "Age": 32,
+        "Expertise": ["Selenium", "Java"],
+        "DOB": "1991-02-10",
+        "Email id": "alice.smith@example.com",
+        "Contact": "2345678901",
+        "Address": [
+            { "PAddr": "456 Oak St", "LAddr": "Suburbia" }
+        ]
+    },
+    {
+        "Name": { "FName": "Bob", "LName": "Johnson" },
+        "Company Name": "TCS",
+        "Salary": 55000,
+        "Designation": "Developer",
+        "Age": 29,
+        "Expertise": ["Java", "MongoDB"],
+        "DOB": "1994-04-20",
+        "Email id": "bob.johnson@example.com",
+        "Contact": "3456789012",
+        "Address": [
+            { "PAddr": "789 Pine St", "LAddr": "Downtown" }
+        ]
+    },
+    {
+        "Name": { "FName": "Charlie", "LName": "Brown" },
+        "Company Name": "TechM",
+        "Salary": 45000,
+        "Designation": "Developer",
+        "Age": 27,
+        "Expertise": ["Python", "JavaScript"],
+        "DOB": "1996-05-25",
+        "Email id": "charlie.brown@example.com",
+        "Contact": "4567890123",
+        "Address": [
+            { "PAddr": "101 Maple St", "LAddr": "Uptown" }
+        ]
+    },
+    {
+        "Name": { "FName": "David", "LName": "Wilson" },
+        "Company Name": "Infosys",
+        "Salary": 80000,
+        "Designation": "Tester",
+        "Age": 30,
+        "Expertise": ["Selenium", "SQL"],
+        "DOB": "1993-03-30",
+        "Email id": "david.wilson@example.com",
+        "Contact": "5678901234",
+        "Address": [
+            { "PAddr": "202 Birch St", "LAddr": "Eastside" }
+        ]
+    }
+]);

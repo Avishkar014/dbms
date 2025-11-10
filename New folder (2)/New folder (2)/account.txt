@@ -1,0 +1,220 @@
+Consider following Relation  
+Account(Acc_no, branch_name,balance) 
+Branch(branch_name,branch_city,assets) 
+Customer(cust_name,cust_street,cust_city) 
+Depositor(cust_name,acc_no) 
+Loan(loan_no,branch_name,amount) 
+Borrower(cust_name,loan_no) 
+Execute the following query: 
+1. Create a View1 to display List all customers in alphabetical 
+order who have loan from Pune_Station branch. 
+2. Create View2 on branch table by selecting any two columns and 
+perform insert update delete operations. 
+3. Create View3 on borrower and depositor table by selecting any 
+one column from each table perform insert update delete 
+operations. 
+4. Create Union of left and right joint for  all customers who 
+have an account or loan or both at bank 
+5. Create Simple and Unique index. 
+6. Display index Information.
+
+
+CREATE TABLE Branch (
+    branch_name VARCHAR(30) PRIMARY KEY,
+    branch_city VARCHAR(30) NOT NULL,
+    assets DECIMAL(15,2)
+);
+
+
+INSERT INTO Branch VALUES
+('Pune_Station', 'Pune', 1200000),
+('Camp', 'Pune', 900000),
+('Kothrud', 'Pune', 800000);
+
+
+CREATE TABLE Account (
+    acc_no INT PRIMARY KEY,
+    branch_name VARCHAR(30),
+    balance DECIMAL(12,2),
+    FOREIGN KEY (branch_name) REFERENCES Branch(branch_name)
+);
+
+INSERT INTO Account VALUES
+(101, 'Pune_Station', 10000),
+(102, 'Camp', 20000),
+(103, 'Kothrud', 15000);
+
+
+CREATE TABLE Customer (
+    cust_name VARCHAR(40) PRIMARY KEY,
+    cust_street VARCHAR(50),
+    cust_city VARCHAR(30)
+);
+
+INSERT INTO Customer VALUES
+('Ravi', 'MG Road', 'Pune'),
+('Sneha', 'JM Road', 'Pune'),
+('Amit', 'FC Road', 'Pune'),
+('Neha', 'Laxmi Road', 'Pune');
+
+CREATE TABLE Depositor (
+    cust_name VARCHAR(40),
+    acc_no INT,
+    PRIMARY KEY (cust_name, acc_no),
+    FOREIGN KEY (cust_name) REFERENCES Customer(cust_name),
+    FOREIGN KEY (acc_no) REFERENCES Account(acc_no)
+);
+
+INSERT INTO Depositor VALUES
+('Ravi', 101),
+('Sneha', 102),
+('Amit', 103);
+
+
+CREATE TABLE Loan (
+    loan_no INT PRIMARY KEY,
+    branch_name VARCHAR(30),
+    amount DECIMAL(12,2),
+    FOREIGN KEY (branch_name) REFERENCES Branch(branch_name)
+);
+
+INSERT INTO Loan VALUES
+(201, 'Pune_Station', 15000),
+(202, 'Camp', 25000),
+(203, 'Kothrud', 30000);
+
+
+CREATE TABLE Borrower (
+    cust_name VARCHAR(40),
+    loan_no INT,
+    PRIMARY KEY (cust_name, loan_no),
+    FOREIGN KEY (cust_name) REFERENCES Customer(cust_name),
+    FOREIGN KEY (loan_no) REFERENCES Loan(loan_no)
+);
+
+INSERT INTO Borrower VALUES
+('Ravi', 201),
+('Neha', 202);
+
+
+🔍 3️⃣ Queries
+
+Q1. Create View1: List all customers (alphabetically) who have loan from Pune_Station branch
+
+CREATE VIEW View1 AS
+SELECT DISTINCT C.cust_name
+FROM Customer C
+JOIN Borrower B ON C.cust_name = B.cust_name
+JOIN Loan L ON B.loan_no = L.loan_no
+WHERE L.branch_name = 'Pune_Station'
+ORDER BY C.cust_name ASC;
+
+
+✅ To display the data:
+
+SELECT * FROM View1;
+
+
+Output Example:
+
+cust_name
+Ravi
+
+Q2. Create View2 on Branch table (select 2 columns) and perform Insert, Update, Delete
+
+CREATE VIEW View2 AS
+SELECT branch_name, branch_city
+FROM Branch;
+
+
+✅ Insert operation:
+
+INSERT INTO View2 VALUES ('Deccan', 'Pune');
+
+
+✅ Update operation:
+
+UPDATE View2 SET branch_city = 'Mumbai' WHERE branch_name = 'Camp';
+
+
+✅ Delete operation:
+
+DELETE FROM View2 WHERE branch_name = 'Deccan';
+
+Q3. Create View3 on Borrower and Depositor (1 column each)
+
+Then perform Insert, Update, Delete.
+
+CREATE VIEW View3 AS
+SELECT B.cust_name AS borrower_name, D.acc_no
+FROM Borrower B
+JOIN Depositor D ON B.cust_name = D.cust_name;
+
+
+✅ Insert operation:
+
+INSERT INTO View3 VALUES ('Sneha', 102);
+
+
+✅ Update operation:
+
+UPDATE View3 SET acc_no = 103 WHERE borrower_name = 'Sneha';
+
+
+✅ Delete operation:
+
+DELETE FROM View3 WHERE borrower_name = 'Sneha';
+
+Q4. Create UNION of LEFT JOIN and RIGHT JOIN for all customers who have account or loan or both
+
+SELECT C.cust_name, D.acc_no, B.loan_no
+FROM Customer C
+LEFT JOIN Depositor D ON C.cust_name = D.cust_name
+LEFT JOIN Borrower B ON C.cust_name = B.cust_name
+
+UNION
+
+SELECT C.cust_name, D.acc_no, B.loan_no
+FROM Customer C
+RIGHT JOIN Depositor D ON C.cust_name = D.cust_name
+RIGHT JOIN Borrower B ON C.cust_name = B.cust_name;
+
+
+✅ Output Example:
+
+cust_name	acc_no	loan_no
+Ravi	101	201
+Sneha	102	NULL
+Amit	103	NULL
+Neha	NULL	202
+
+
+Q5. Create Simple and Unique Index
+-- Simple Index on balance
+
+
+CREATE INDEX idx_balance ON Account(balance);
+
+-- Unique Index on branch_name
+CREATE UNIQUE INDEX idx_branch ON Branch(branch_name);
+
+
+✅ Result:
+
+Two indexes created successfully:
+
+idx_balance → simple
+
+idx_branch → unique
+
+Q6. Display Index Information
+
+
+For MySQL:
+SHOW INDEX FROM Branch;
+SHOW INDEX FROM Account;
+
+
+
+
+ 

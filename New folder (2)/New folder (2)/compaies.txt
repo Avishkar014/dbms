@@ -1,0 +1,157 @@
+Consider following Relation:  
+Companies(comp_id, name, cost, year) 
+Orders(comp_id, domain, quantity) 
+Execute the following query: 
+1. Find names, costs, domains and quantities for companies using 
+inner join. 
+2. Find names, costs, domains and quantities for companies using 
+left outer join. 
+3. Find names, costs, domains and quantities for companies using 
+right outer join. 
+4. Find names, costs, domains and quantities for companies using 
+Union operator. 
+5. Create View View1 by selecting both tables to show company 
+name and quantities. 
+6. Create View View2 by selecting any two columns and perform 
+insert update delete operations. 
+7. Display content of View1, View2.  
+
+CREATE TABLE Companies (
+  comp_id INT PRIMARY KEY,
+  name VARCHAR(60) NOT NULL,
+  cost DECIMAL(12,2),
+  year INT
+);
+
+CREATE TABLE Orders (
+  order_id INT PRIMARY KEY,
+  comp_id INT,
+  domain VARCHAR(50),
+  quantity INT CHECK (quantity >= 0),
+  FOREIGN KEY (comp_id) REFERENCES Companies(comp_id)
+);
+
+-- Companies (some have orders, one has none)
+INSERT INTO Companies VALUES
+(1, 'AlphaTech', 50000.00, 2020),
+(2, 'BetaSoft', 75000.00, 2021),
+(3, 'GammaWorks', 62000.00, 2019),
+(4, 'DeltaCorp', 90000.00, 2022);
+
+-- Orders (note: comp_id 4 has no order here; comp_id 2 has two orders)
+INSERT INTO Orders VALUES
+(101, 1, 'Cloud', 10),
+(102, 2, 'AI', 25),
+(103, 2, 'IoT', 15),
+(104, 3, 'Security', 8);
+
+3) Queries & Example Results
+
+1. Inner join — names, costs, domains, quantities
+
+SELECT C.name, C.cost, O.domain, O.quantity
+FROM Companies C
+INNER JOIN Orders O ON C.comp_id = O.comp_id;
+
+2. Left outer join — companies (all) with orders where present
+
+SELECT C.name, C.cost, O.domain, O.quantity
+FROM Companies C
+LEFT JOIN Orders O ON C.comp_id = O.comp_id;
+
+3. Right outer join — orders with companies, includes orders even if company missing
+
+(Note: some RDBMS (MySQL) support RIGHT JOIN; if not supported, flip LEFT JOIN order.)
+
+SELECT C.name, C.cost, O.domain, O.quantity
+FROM Companies C
+RIGHT JOIN Orders O ON C.comp_id = O.comp_id;
+
+4. Union operator — combine two result sets (example: union of two joins)
+
+Interpretation: create a union of left and right join results to ensure every company and every order is included. Practical SQL approach is to UNION two SELECTs (but note duplicates removed by UNION; use UNION ALL to keep duplicates).
+
+-- Union of left and right join (demonstration)
+SELECT C.name, C.cost, O.domain, O.quantity
+FROM Companies C
+LEFT JOIN Orders O ON C.comp_id = O.comp_id
+
+UNION
+
+SELECT C.name, C.cost, O.domain, O.quantity
+FROM Companies C
+RIGHT JOIN Orders O ON C.comp_id = O.comp_id;
+
+
+
+5. Create View View1 (company name + quantities) — from both tables
+CREATE VIEW View1 AS
+SELECT C.name AS company_name, O.quantity
+FROM Companies C
+JOIN Orders O ON C.comp_id = O.comp_id;
+
+
+Show contents:
+
+SELECT * FROM View1;
+
+
+Create View2 (two columns) and perform insert/update/delete
+
+We create a simple view on Companies selecting comp_id, name (this is often updatable depending on RDBMS).
+
+CREATE VIEW View2 AS
+SELECT comp_id, name FROM Companies;
+
+
+Insert 
+
+-- Example: insert a new company via the view (works in many DBMS if view is directly updatable)
+
+
+INSERT INTO View2 (comp_id, name) VALUES (5, 'EpsilonLab');
+
+-- This will create Companies row with comp_id=5 and name='EpsilonLab'.
+-- If other NOT NULL columns exist (cost/year), DBMS may require defaults or explicit INSERT into base table.
+
+
+Update:
+
+UPDATE View2 SET name = 'BetaSoft International' WHERE comp_id = 2;
+
+
+
+
+Delete:
+
+DELETE FROM View2 WHERE comp_id = 5;
+
+
+7. Display contents of View1 and View2
+
+SELECT * FROM View1;
+SELECT * FROM View2;
+
+
+5) Simple and Unique Index
+
+
+-- Simple (non-unique) index on Orders.quantity
+
+
+CREATE INDEX idx_quantity ON Orders(quantity);
+
+-- Unique index on Companies.name (to guarantee unique names)
+
+CREATE UNIQUE INDEX ux_companies_name ON Companies(name);
+
+
+6) Display index information
+
+For MySQL
+
+SHOW INDEX FROM Companies;
+SHOW INDEX FROM Orders;
+
+
+

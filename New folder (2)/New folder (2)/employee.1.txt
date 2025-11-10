@@ -1,0 +1,145 @@
+Consider following Relation  
+Employee(emp_id,employee_name,street,city) 
+Works(employee_name,company_name,salary) 
+Company(company_name,city) 
+Manages(employee_name,manager_name) 
+Create above tables with appropriate constraints like primary 
+key, foreign key, not null etc.  
+1. Find the names of all employees who work for „TCS‟. 
+2. Find the names and company names of all employees sorted in 
+ascending order of company name and descending order of 
+employee names of that company. 
+3. Change the city of employee working with InfoSys to 
+„Bangalore‟ 
+4. Find the names, street address, and cities of residence for 
+all employees who work for 'TechM' and earn more than $10,000. 
+5. Add Column Asset to Company table. 
+
+CREATE TABLE Employee (
+    emp_id INT PRIMARY KEY,
+    employee_name VARCHAR(50) NOT NULL,
+    street VARCHAR(50),
+    city VARCHAR(30)
+);
+
+
+INSERT INTO Employee VALUES
+(101, 'Ravi', 'MG Road', 'Pune'),
+(102, 'Sneha', 'JM Road', 'Mumbai'),
+(103, 'Amit', 'FC Road', 'Hyderabad'),
+(104, 'Neha', 'Laxmi Road', 'Chennai'),
+(105, 'Priya', 'Kothrud', 'Delhi');
+
+
+CREATE TABLE Company (
+    company_name VARCHAR(40) PRIMARY KEY,
+    city VARCHAR(30) NOT NULL
+);
+
+INSERT INTO Company VALUES
+('TCS', 'Pune'),
+('InfoSys', 'Hyderabad'),
+('TechM', 'Bangalore'),
+('Wipro', 'Mumbai');
+
+
+CREATE TABLE Works (
+    employee_name VARCHAR(50) PRIMARY KEY,
+    company_name VARCHAR(40),
+    salary DECIMAL(12,2) CHECK (salary > 0),
+    FOREIGN KEY (employee_name) REFERENCES Employee(employee_name),
+    FOREIGN KEY (company_name) REFERENCES Company(company_name)
+);
+
+INSERT INTO Works VALUES
+('Ravi', 'TCS', 12000),
+('Sneha', 'InfoSys', 9500),
+('Amit', 'TechM', 15000),
+('Neha', 'TCS', 11000),
+('Priya', 'Wipro', 13000);
+
+
+CREATE TABLE Manages (
+    employee_name VARCHAR(50),
+    manager_name VARCHAR(50),
+    PRIMARY KEY (employee_name, manager_name),
+    FOREIGN KEY (employee_name) REFERENCES Employee(employee_name)
+);
+
+INSERT INTO Manages VALUES
+('Ravi', 'Neha'),
+('Amit', 'Priya'),
+('Sneha', 'Ravi');
+
+🔍 3. Queries
+
+Q1. Find the names of all employees who work for 'TCS'
+
+SELECT employee_name
+FROM Works
+WHERE company_name = 'TCS';
+
+
+✅ Output:
+
+employee_name
+Ravi
+Neha
+
+
+Q2. Find names and company names of all employees sorted by
+
+Ascending company name
+
+Descending employee name
+
+
+SELECT employee_name, company_name
+FROM Works
+ORDER BY company_name ASC, employee_name DESC;
+
+
+✅ Output:
+
+employee_name	company_name
+Neha	TCS
+Ravi	TCS
+Sneha	InfoSys
+Amit	TechM
+Priya	Wipro
+
+
+Q3. Change city of employee working with 'InfoSys' to 'Bangalore'
+UPDATE Employee
+
+
+SET city = 'Bangalore'
+WHERE employee_name IN (
+    SELECT employee_name FROM Works WHERE company_name = 'InfoSys'
+);
+
+
+✅ Explanation:
+Updates the city for employees whose company is InfoSys.
+
+Q4. Find names, street address, and cities of employees who work for 'TechM' and earn > $10,000
+
+
+SELECT E.employee_name, E.street, E.city
+FROM Employee E
+JOIN Works W ON E.employee_name = W.employee_name
+WHERE W.company_name = 'TechM' AND W.salary > 10000;
+
+
+✅ Output:
+
+employee_name	street	city
+Amit	FC Road	Hyderabad
+
+
+Q5. Add column Asset to Company table
+
+
+ALTER TABLE Company
+ADD COLUMN asset DECIMAL(15,2);
+

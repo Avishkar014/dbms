@@ -1,0 +1,175 @@
+ 2.Consider following Relation  
+Account(Acc_no, branch_name,balance) 
+Branch(branch_name,branch_city,assets) 
+Customer(cust_name,cust_street,cust_city) 
+Depositor(cust_name,acc_no) 
+Loan(loan_no,branch_name,amount) 
+Borrower(cust_name,loan_no) 
+Create above tables with appropriate constraints like primary 
+key, foreign key, not null etc. 
+1. Find all customers who have both account and loan at bank. 
+2. Find all customers who have an account or loan or both at 
+bank. 
+3. Find all customers who have account but no loan at the bank. 
+4. Find average account balance at „Wadia College‟ branch. 
+5. Find no. of depositors at each branch
+
+
+---------------------------------------------------------------------------------------------------------------------
+
+
+CREATE TABLE Branch (
+    branch_name VARCHAR(30) PRIMARY KEY,
+    branch_city VARCHAR(30) NOT NULL,
+    assets DECIMAL(12,2)
+);
+
+INSERT INTO Branch VALUES
+('Wadia College', 'Pune', 1000000),
+('Camp', 'Pune', 800000),
+('Koregaon Park', 'Pune', 1200000);
+
+---------------------------------------------------------------------------------------------------------------------
+
+CREATE TABLE Account (
+    acc_no INT PRIMARY KEY,
+    branch_name VARCHAR(30),
+    balance DECIMAL(12,2),
+    FOREIGN KEY (branch_name) REFERENCES Branch(branch_name)
+);
+
+INSERT INTO Account VALUES
+(101, 'Wadia College', 5000),
+(102, 'Camp', 12000),
+(103, 'Koregaon Park', 8000),
+(104, 'Wadia College', 15000);
+
+
+---------------------------------------------------------------------------------------------------------------------
+
+
+
+CREATE TABLE Customer (
+    cust_name VARCHAR(40) PRIMARY KEY,
+    cust_street VARCHAR(50),
+    cust_city VARCHAR(30)
+);
+
+INSERT INTO Customer VALUES
+('Ravi', 'MG Road', 'Pune'),
+('Sneha', 'JM Road', 'Pune'),
+('Amit', 'FC Road', 'Pune'),
+('Neha', 'Laxmi Road', 'Pune'),
+('Priya', 'Kothrud', 'Pune');
+
+
+---------------------------------------------------------------------------------------------------------------------
+
+
+
+CREATE TABLE Depositor (
+    cust_name VARCHAR(40),
+    acc_no INT,
+    PRIMARY KEY (cust_name, acc_no),
+    FOREIGN KEY (cust_name) REFERENCES Customer(cust_name),
+    FOREIGN KEY (acc_no) REFERENCES Account(acc_no)
+);
+
+INSERT INTO Customer VALUES
+('Ravi', 'MG Road', 'Pune'),
+('Sneha', 'JM Road', 'Pune'),
+('Amit', 'FC Road', 'Pune'),
+('Neha', 'Laxmi Road', 'Pune'),
+('Priya', 'Kothrud', 'Pune');
+
+
+---------------------------------------------------------------------------------------------------------------------
+
+
+
+CREATE TABLE Loan (
+    loan_no INT PRIMARY KEY,
+    branch_name VARCHAR(30),
+    amount DECIMAL(12,2),
+    FOREIGN KEY (branch_name) REFERENCES Branch(branch_name)
+);
+
+INSERT INTO Loan VALUES
+(201, 'Wadia College', 10000),
+(202, 'Camp', 15000),
+(203, 'Koregaon Park', 20000);
+
+
+---------------------------------------------------------------------------------------------------------------------
+
+
+
+
+CREATE TABLE Borrower (
+    cust_name VARCHAR(40),
+    loan_no INT,
+    PRIMARY KEY (cust_name, loan_no),
+    FOREIGN KEY (cust_name) REFERENCES Customer(cust_name),
+    FOREIGN KEY (loan_no) REFERENCES Loan(loan_no)
+);
+
+INSERT INTO Borrower VALUES
+('Ravi', 201),
+('Priya', 202),
+('Amit', 203);
+
+
+---------------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+
+### 1️⃣ Customers who have **both account and loan**
+
+
+SELECT cust_name
+FROM Depositor
+WHERE cust_name IN (SELECT cust_name FROM Borrower);
+```
+
+---
+
+2️⃣ Customers who have **account or loan or both**
+
+
+SELECT cust_name FROM Depositor
+UNION
+SELECT cust_name FROM Borrower;
+
+---
+
+3️⃣ Customers who have **account but no loan**
+
+
+SELECT cust_name
+FROM Depositor
+WHERE cust_name NOT IN (SELECT cust_name FROM Borrower);
+
+
+---
+4*Average account balance** at 'Wadia College' branch
+
+
+SELECT AVG(balance) AS avg_balance
+FROM Account
+WHERE branch_name = 'Wadia College';
+
+
+---
+ 5️⃣ **Number of depositors** at each branch
+
+
+SELECT A.branch_name, COUNT(DISTINCT D.cust_name) AS no_of_depositors
+FROM Account A
+JOIN Depositor D ON A.acc_no = D.acc_no
+GROUP BY A.branch_name;
+
+
+

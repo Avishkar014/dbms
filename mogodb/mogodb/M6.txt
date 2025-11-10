@@ -1,0 +1,107 @@
+ Design MongoDB database and perform following Map reduce 
+operation: 
+Create Employee collection by considering following Fields:   
+i. Name:  Embedded Doc (FName, LName) 
+ii. Company Name: String  
+iii. Salary: Number 
+iv. Designation: String 
+v. Age: Number 
+vi. Expertise: Array  
+vii. DOB: String or Date 
+viii. Email id: String 
+ix. Contact: String  
+x. Address: Array of Embedded Doc (PAddr, LAddr) 
+Execute the following query: 
+1. Display the total salary of per company 
+2. Display the total salary of company Name:"TCS" 
+3. Return the average salary of company whose address is “Pune". 
+4. Display total count for “City=Pune” 
+5. Return count for city pune and age greater than 40.
+
+
+
+use employee;
+show collections;
+db.Employee.insertMany([
+   {
+      Name: { FName: "Ayush", LName: "Kalaskar" },
+      Company: "TCS",
+      Salary: 45000,
+      Designation: "Programmer",
+      Age: 24,
+      Expertise: ["Docker", "Linux", "Networking", "Politics"],
+      DOB: new Date("1998-03-12"),
+      Email: "ayush.k@tcs.com",
+      Contact: "9972410427",
+      Address: [{ PAddr: "Kokan, Maharashtra" }, { LAddr: "Lohegaon, Pune" }]
+   },
+   {
+      Name: { FName: "Mehul", LName: "Patil" },
+      Company: "MEPA",
+      Salary: 55000,
+      Designation: "Tester",
+      Age: 20,
+      Expertise: ["HTML", "CSS", "Javascript", "Teaching"],
+      DOB: new Date("1964-06-22"),
+      Email: "mehul.p@mepa.com",
+      Contact: "9972410426",
+      Address: [{ PAddr: "NDB, Maharashtra" }, { LAddr: "Camp, Pune" }]
+   },
+   {
+      Name: { FName: "Himanshu", LName: "Patil" },
+      Company: "Infosys",
+      Salary: 85000,
+      Designation: "Developer",
+      Age: 67,
+      Expertise: ["Mongodb", "Mysql", "Cassandra", "Farming"],
+      DOB: new Date("1957-04-28"),
+      Email: "himanshu.p@infosys.com",
+      Contact: "9972410425",
+      Address: [{ PAddr: "NDB, Maharashtra" }, { LAddr: "Camp, Pune" }]
+   }
+   ]);
+
+
+1. Display the total salary of per company.
+db.Employee.mapReduce(
+   function() { emit(this.Company, this.Salary); },
+   function(key, values) { return Array.sum(values); },
+   { out: "total_salary_per_company" }
+)
+
+2. Display the total salary of company Name:"TCS"
+db.Employee.mapReduce(
+   function() {
+      if (this.Company === "TCS") emit(this.Company, this.Salary);
+   },
+   function(key, values) { return Array.sum(values); },
+   { out: "total_salary_TCS" }
+)
+
+3. Return the average salary of company whose address is “Pune".
+>var map=function(){ emit(this.Company,this.Salary)};
+> var reduce=function(Company,Salary){ return Array.avg(Salary);};
+> db.Emp.mapReduce(map,reduce,{query:{"Add.Ladd":"Pune"},out :"r3"});
+
+4. Display total count for “City=Pune
+db.Employee.mapReduce(
+   function() {
+      if (this.Address.some(addr => addr.LAddr.includes("Pune"))) {
+         emit("Pune", 1);
+      }
+   },
+   function(key, values) { return Array.sum(values); },
+   { out: "total_count_pune" }
+)
+
+5.Return count for city Pune and age greater than 40.
+db.Employee.mapReduce(
+   function() {
+      if (this.Address.some(addr => addr.LAddr.includes("Pune")) && this.Age > 40) {
+         emit("Pune_Above40", 1);
+      }
+   },
+   function(key, values) { return Array.sum(values); },
+   { out: "count_pune_age_above_40" }
+)
+

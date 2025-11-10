@@ -1,0 +1,189 @@
+Consider following Relation  
+Account(Acc_no, branch_name,balance) 
+Branch(branch_name,branch_city,assets) 
+Customer(cust_name,cust_street,cust_city) 
+Depositor(cust_name,acc_no) 
+Loan(loan_no,branch_name,amount) 
+Borrower(cust_name,loan_no) 
+Create above tables with appropriate constraints like primary 
+key, foreign key, not null etc. 
+1. Find the branches where average account balance > 15000. 
+2. Find number of tuples in customer relation. 
+3. Calculate total loan amount given by bank. 
+4. Delete all loans with loan amount between 1300 and 1500. 
+5. Find the average account balance at each branch 
+6. Find name of Customer and city where customer name starts with 
+Letter P.
+
+------------------------------------------------------------------------------------------------------------------------
+
+*1. Create Tables with Constraints**
+
+
+CREATE TABLE Branch (
+    branch_name VARCHAR(30) PRIMARY KEY,
+    branch_city VARCHAR(30) NOT NULL,
+    assets DECIMAL(12,2)
+);
+
+INSERT INTO Branch VALUES
+('Wadia College', 'Pune', 1000000),
+('Camp', 'Pune', 800000),
+('Koregaon Park', 'Pune', 1200000);
+
+------------------------------------------------------------------------------------------------------------------------
+
+
+CREATE TABLE Account (
+    acc_no INT PRIMARY KEY,
+    branch_name VARCHAR(30) NOT NULL,
+    balance DECIMAL(12,2) CHECK (balance >= 0),
+    FOREIGN KEY (branch_name) REFERENCES Branch(branch_name)
+);
+
+INSERT INTO Account VALUES
+(101, 'Wadia College', 18000),
+(102, 'Wadia College', 12000),
+(103, 'Camp', 20000),
+(104, 'Koregaon Park', 16000),
+(105, 'Koregaon Park', 22000);
+
+------------------------------------------------------------------------------------------------------------------------
+
+
+CREATE TABLE Customer (
+    cust_name VARCHAR(40) PRIMARY KEY,
+    cust_street VARCHAR(50),
+    cust_city VARCHAR(30)
+);
+
+
+INSERT INTO Customer VALUES
+('Ravi', 'MG Road', 'Pune'),
+('Sneha', 'JM Road', 'Pune'),
+('Priya', 'FC Road', 'Pune'),
+('Pooja', 'Laxmi Road', 'Pune'),
+('Amit', 'Kothrud', 'Pune');
+
+------------------------------------------------------------------------------------------------------------------------
+
+
+
+CREATE TABLE Depositor (
+    cust_name VARCHAR(40),
+    acc_no INT,
+    PRIMARY KEY (cust_name, acc_no),
+    FOREIGN KEY (cust_name) REFERENCES Customer(cust_name),
+    FOREIGN KEY (acc_no) REFERENCES Account(acc_no)
+);
+
+INSERT INTO Depositor VALUES
+('Ravi', 101),
+('Sneha', 102),
+('Priya', 103),
+('Pooja', 104),
+('Amit', 105);
+
+------------------------------------------------------------------------------------------------------------------------
+
+
+CREATE TABLE Loan (
+    loan_no INT PRIMARY KEY,
+    branch_name VARCHAR(30),
+    amount DECIMAL(12,2) CHECK (amount > 0),
+    FOREIGN KEY (branch_name) REFERENCES Branch(branch_name)
+);
+
+INSERT INTO Loan VALUES
+(201, 'Wadia College', 12000),
+(202, 'Camp', 18000),
+(203, 'Koregaon Park', 1500),
+(204, 'Wadia College', 1400);
+------------------------------------------------------------------------------------------------------------------------
+
+
+
+CREATE TABLE Borrower (
+    cust_name VARCHAR(40),
+    loan_no INT,
+    PRIMARY KEY (cust_name, loan_no),
+    FOREIGN KEY (cust_name) REFERENCES Customer(cust_name),
+    FOREIGN KEY (loan_no) REFERENCES Loan(loan_no)
+);
+
+INSERT INTO Borrower VALUES
+('Ravi', 201),
+('Amit', 202),
+('Pooja', 203);
+
+
+------------------------------------------------------------------------------------------------------------------------
+
+
+
+2. Queries
+
+Q1. Find the branches where average account balance > 15000**
+
+
+SELECT branch_name, AVG(balance) AS avg_balance
+FROM Account
+GROUP BY branch_name
+HAVING AVG(balance) > 15000;
+
+
+✅ Shows branches where the **average account balance** is greater than ₹15,000.
+
+---
+
+Q2. Find number of tuples in Customer relation**
+
+
+SELECT COUNT(*) AS total_customers
+FROM Customer;
+```
+
+✅ Counts total number of rows (tuples) in the **Customer** table.
+
+
+
+Q3. Calculate total loan amount given by bank**
+
+
+SELECT SUM(amount) AS total_loan_amount
+FROM Loan;
+```
+
+✅ Adds up all loan amounts in the **Loan** table.
+
+---
+
+Q4. Delete all loans with loan amount between 1300 and 1500**
+
+
+DELETE FROM Loan
+WHERE amount BETWEEN 1300 AND 1500;
+```
+
+✅ Removes all loan records whose **amount** is between ₹1300 and ₹1500.
+
+---
+
+Q5. Find average account balance at each branch**
+
+
+SELECT branch_name, AVG(balance) AS avg_balance
+FROM Account
+GROUP BY branch_name;
+```
+
+✅ Shows average balance of all accounts grouped by **branch**.
+
+
+
+Q6. Find name of Customer and city where name starts with letter ‘P’**
+
+
+SELECT cust_name, cust_city
+FROM Customer
+WHERE cust_name LIKE 'P%';

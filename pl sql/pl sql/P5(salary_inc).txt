@@ -1,0 +1,47 @@
+SET SERVEROUT ON
+SET VERIFY OFF
+
+CREATE TABLE emp(emp_no NUMBER, salary INT);
+CREATE TABLE inc_salary(emp_no NUMBER, salary INT);
+
+-- Insert sample data
+INSERT INTO emp VALUES (101, 12000);
+INSERT INTO emp VALUES (102, 10000);
+INSERT INTO emp VALUES (103, 50000);
+INSERT INTO emp VALUES (104, 100000);
+INSERT INTO emp VALUES (105, 110000);
+
+DECLARE
+    p_avgsalary INT;
+BEGIN
+    -- Calculate the average salary
+    SELECT AVG(salary) INTO p_avgsalary FROM emp;
+
+    -- Loop through employees with salary below the average
+    FOR emp_rec IN (SELECT emp_no, salary FROM emp WHERE salary < p_avgsalary) LOOP
+        DECLARE
+            p_incrementamount INT;
+        BEGIN
+            -- Calculate the 10% increment amount
+            p_incrementamount := emp_rec.salary * 0.10;
+
+            -- Update the employee's salary
+            UPDATE emp
+            SET salary = salary + p_incrementamount
+            WHERE emp_no = emp_rec.emp_no;
+
+            -- Insert the increment amount into inc_salary table
+            INSERT INTO inc_salary VALUES (emp_rec.emp_no, p_incrementamount);
+        EXCEPTION
+            WHEN OTHERS THEN
+                DBMS_OUTPUT.PUT_LINE('Error occurred: ' || SQLERRM);
+                ROLLBACK;  -- Rollback in case of an error
+        END;
+    END LOOP;
+
+    COMMIT;  -- Commit after all updates
+END;
+/
+
+-- Query to view increments in the inc_salary table
+SELECT * FROM inc_salary;
